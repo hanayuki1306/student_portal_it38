@@ -1,0 +1,44 @@
+@model Student
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-person-badge text-primary"></i> Hồ sơ sinh viên</h1>
+        <div class="subtitle">@Model.FullName · Mã SV <strong>@Model.StudentCode</strong></div>
+    </div>
+    <a class="btn btn-primary" asp-action="Edit"><i class="bi bi-pencil"></i> Cập nhật thông tin liên hệ</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Thông tin cá nhân</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Họ và tên</dt><dd class="col-sm-8">@Model.FullName</dd>
+                    <dt class="col-sm-4">Ngày sinh</dt><dd class="col-sm-8">@Model.DateOfBirth.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Giới tính</dt><dd class="col-sm-8">@Model.Gender.GetDisplayName()</dd>
+                    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@(Model.Email ?? "—")</dd>
+                    <dt class="col-sm-4">Điện thoại</dt><dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+                    <dt class="col-sm-4">Địa chỉ</dt><dd class="col-sm-8">@(Model.Address ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Thông tin học tập</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Lớp</dt><dd class="col-sm-8">@Model.Class?.Code – @Model.Class?.Name (sĩ số @ViewBag.ClassSize)</dd>
+                    <dt class="col-sm-4">Khoa</dt><dd class="col-sm-8">@Model.Class?.Faculty?.Name</dd>
+                    <dt class="col-sm-4">Khóa</dt><dd class="col-sm-8">@Model.Class?.Cohort?.Name</dd>
+                    <dt class="col-sm-4">Cố vấn học tập</dt><dd class="col-sm-8">@(Model.Class?.Advisor ?? "—")</dd>
+                    <dt class="col-sm-4">Điểm TB (hệ 4)</dt><dd class="col-sm-8">@(Model.Gpa?.ToString("0.00") ?? "—")</dd>
+                    <dt class="col-sm-4">Tình trạng</dt><dd class="col-sm-8"><partial name="_StatusBadge" model="Model.Status" /></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+<p class="text-muted small mt-3"><i class="bi bi-info-circle"></i> Thông tin học tập do phòng Giáo vụ quản lý. Nếu có sai sót, vui lòng liên hệ Giáo vụ.</p>

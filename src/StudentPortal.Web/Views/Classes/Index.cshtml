@@ -1,0 +1,59 @@
+@model List<ClassRow>
+@{
+    ViewData["Title"] = "Lớp hành chính";
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-diagram-3 text-primary"></i> Lớp hành chính</h1>
+        <div class="subtitle">@Model.Count lớp · @Model.Sum(x => x.StudentCount) sinh viên</div>
+    </div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-facultyId="@ViewBag.FacultyId" asp-route-cohortId="@ViewBag.CohortId"><i class="bi bi-plus-lg"></i> Thêm lớp</a>
+</div>
+<div class="card filter-card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end" data-auto-submit>
+            <div class="col-sm-5">
+                <label class="form-label" for="facultyId">Khoa</label>
+                <select id="facultyId" name="facultyId" class="form-select" asp-items="ViewBag.Faculties"><option value="">— Tất cả khoa —</option></select>
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="cohortId">Khóa</label>
+                <select id="cohortId" name="cohortId" class="form-select" asp-items="ViewBag.Cohorts"><option value="">— Tất cả khóa —</option></select>
+            </div>
+            <div class="col-sm-2 d-grid">
+                <a asp-action="Index" class="btn btn-outline-secondary">Bỏ lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Mã lớp</th><th>Tên lớp</th><th>Khoa</th><th>Khóa</th><th>Cố vấn học tập</th><th class="text-end">Sĩ số</th><th class="text-end">Đang học</th><th class="text-end">Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><a class="fw-semibold" asp-action="Details" asp-route-id="@c.Id">@c.Code</a></td>
+                    <td>@c.Name</td>
+                    <td>@c.FacultyName</td>
+                    <td>@c.CohortCode</td>
+                    <td class="small">@c.Advisor</td>
+                    <td class="text-end">@c.StudentCount</td>
+                    <td class="text-end">@c.StudyingCount</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@c.Id" title="Danh sách SV"><i class="bi bi-list-ul"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id" title="Sửa"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa" data-ajax-delete
+                                data-url="@Url.Action("Delete", new { id = c.Id })" data-name="lớp @c.Code"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Không có lớp nào.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

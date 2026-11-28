@@ -1,0 +1,91 @@
+@model StudentListViewModel
+@{
+    ViewData["Title"] = "Danh sách sinh viên";
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-people text-primary"></i> Danh sách sinh viên</h1>
+        <div class="subtitle">Lập danh sách theo Khoa, Khóa, Lớp · tìm kiếm không dấu</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" id="exportLink" href="@Url.Action("Export")"><i class="bi bi-filetype-csv"></i> Xuất CSV</a>
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus"></i> Thêm sinh viên</a>
+    </div>
+</div>
+
+@if (ViewBag.RestoredFromSession == true)
+{
+    <div class="alert alert-info py-2 small"><i class="bi bi-clock-history"></i> Đã khôi phục bộ lọc gần nhất của bạn (lưu trong Session). <a asp-action="Index" asp-route-page="1">Bỏ lọc</a></div>
+}
+
+@* Form lọc: JS chặn submit và gọi /Students/List bằng Fetch, chỉ thay vùng #studentTable *@
+<div class="card filter-card mb-3">
+    <div class="card-body">
+        <form id="studentFilter" method="get" asp-action="Index" class="row g-2 align-items-end"
+              data-list-url="@Url.Action("List")" data-export-url="@Url.Action("Export")" data-classes-url="@Url.Action("Classes")">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label" for="Keyword">Từ khóa</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input id="Keyword" name="Keyword" value="@f.Keyword" class="form-control" placeholder="Tên, mã SV, email…" autocomplete="off" />
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label" for="FacultyId">Khoa</label>
+                <select id="FacultyId" name="FacultyId" class="form-select" asp-items="ViewBag.Faculties" data-cascade><option value="">Tất cả</option></select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label" for="CohortId">Khóa</label>
+                <select id="CohortId" name="CohortId" class="form-select" asp-items="ViewBag.Cohorts" data-cascade><option value="">Tất cả</option></select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label" for="ClassId">Lớp</label>
+                <select id="ClassId" name="ClassId" class="form-select" asp-items="ViewBag.Classes"><option value="">Tất cả</option></select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label" for="Status">Tình trạng</label>
+                <select id="Status" name="Status" class="form-select" asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<StudentStatus>()"><option value="">Tất cả</option></select>
+            </div>
+            <div class="col-lg-1 col-md-12 d-grid">
+                <button type="button" class="btn btn-outline-secondary" id="resetFilter" title="Bỏ lọc"><i class="bi bi-x-lg"></i><span class="d-lg-none ms-1">Bỏ lọc</span></button>
+            </div>
+            <div class="col-12">
+                <a class="small" data-bs-toggle="collapse" href="#advancedFilter" role="button" aria-expanded="false" aria-controls="advancedFilter">
+                    <i class="bi bi-sliders"></i> Lọc nâng cao
+                </a>
+            </div>
+            <div class="collapse col-12" id="advancedFilter">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label" for="Gender">Giới tính</label>
+                        <select id="Gender" name="Gender" class="form-select" asp-for="Filter.Gender" asp-items="Html.GetEnumSelectList<Gender>()"><option value="">Tất cả</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="MinGpa">Điểm TB từ</label>
+                        <input id="MinGpa" name="MinGpa" type="number" min="0" max="4" step="0.1" value="@f.MinGpa" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="PageSize">Số dòng / trang</label>
+                        <select id="PageSize" name="PageSize" class="form-select">
+                            @foreach (var size in StudentFilter.PageSizes)
+                            {
+                                <option value="@size" selected="@(size == f.PageSize)">@size</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="Sort" id="Sort" value="@f.Sort" />
+            <input type="hidden" name="Page" id="Page" value="@f.Page" />
+        </form>
+    </div>
+</div>
+
+<div id="studentTable" aria-live="polite">
+    <partial name="_StudentTable" model="Model" />
+</div>
+
+@section Scripts {
+    <script src="~/js/students.js" asp-append-version="true"></script>
+}

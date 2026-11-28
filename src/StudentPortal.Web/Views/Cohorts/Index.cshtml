@@ -1,0 +1,42 @@
+@model List<CohortRow>
+@{
+    ViewData["Title"] = "Danh mục Khóa";
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-calendar3 text-primary"></i> Danh mục Khóa</h1>
+        <div class="subtitle">Khóa tuyển sinh dùng chung cho mọi khoa</div>
+    </div>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Thêm khóa</a>
+    }
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Mã khóa</th><th>Tên khóa</th><th>Niên khóa</th><th class="text-end">Số lớp</th><th class="text-end">Số SV</th><th class="text-end">Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@c.Code</td>
+                    <td>@c.Name</td>
+                    <td>@c.StartYear – @c.EndYear</td>
+                    <td class="text-end"><a asp-controller="Classes" asp-action="Index" asp-route-cohortId="@c.Id">@c.ClassCount</a></td>
+                    <td class="text-end"><a asp-controller="Students" asp-action="Index" asp-route-cohortId="@c.Id">@c.StudentCount</a></td>
+                    <td class="text-end text-nowrap">
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id" title="Sửa"><i class="bi bi-pencil"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa" data-ajax-delete
+                                    data-url="@Url.Action("Delete", new { id = c.Id })" data-name="@c.Name"><i class="bi bi-trash"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

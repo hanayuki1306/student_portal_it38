@@ -1,0 +1,83 @@
+@model StatisticsReport
+@{
+    ViewData["Title"] = "Thống kê, báo cáo";
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-bar-chart-line text-primary"></i> Thống kê, báo cáo</h1>
+        <div class="subtitle">Số liệu tính lúc <span id="generatedAt">@Model.GeneratedAt.ToLocalTime().ToString("HH:mm:ss dd/MM/yyyy")</span> · lưu Distributed Cache 5 phút</div>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" class="btn btn-outline-secondary" data-ajax-post data-url="@Url.Action("Refresh")"
+                data-confirm="Xóa cache và tính lại số liệu thống kê?" data-reload="true"><i class="bi bi-arrow-clockwise"></i> Tính lại</button>
+        <button type="button" class="btn btn-outline-secondary" data-print><i class="bi bi-printer"></i> In báo cáo</button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="stat-card"><div class="stat-value">@Model.TotalStudents</div><div class="stat-label">Tổng sinh viên</div></div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card"><div class="stat-value text-success">@Model.StudyingStudents</div><div class="stat-label">Đang học</div></div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card"><div class="stat-value">@Model.TotalFaculties</div><div class="stat-label">Khoa</div></div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card"><div class="stat-value">@Model.TotalClasses</div><div class="stat-label">Lớp hành chính</div></div>
+    </div>
+    <div class="col-12 col-lg">
+        <div class="stat-card"><div class="stat-value">@(Model.AverageGpa?.ToString("0.00") ?? "—")</div><div class="stat-label">Điểm TB toàn trường</div></div>
+    </div>
+</div>
+
+@* Biểu đồ: reports.js gọi /Reports/Data (JSON) bằng Fetch rồi vẽ bằng Chart.js *@
+<div class="row g-3 mb-4" id="charts" data-url="@Url.Action("Data")">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Sinh viên theo Khoa</div><div class="card-body"><div class="chart-box"><canvas id="chartFaculty" aria-label="Biểu đồ sinh viên theo khoa" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Sinh viên theo Khóa</div><div class="card-body"><div class="chart-box"><canvas id="chartCohort" aria-label="Biểu đồ sinh viên theo khóa" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Tình trạng học tập</div><div class="card-body"><div class="chart-box"><canvas id="chartStatus" aria-label="Biểu đồ tình trạng" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Giới tính</div><div class="card-body"><div class="chart-box"><canvas id="chartGender" aria-label="Biểu đồ giới tính" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Xếp loại học lực</div><div class="card-body"><div class="chart-box"><canvas id="chartGpa" aria-label="Biểu đồ xếp loại" role="img"></canvas></div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">Báo cáo tổng hợp theo Khoa</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Khoa</th><th class="text-end">Số lớp</th><th class="text-end">Tổng SV</th><th class="text-end">Đang học</th><th class="text-end">Bảo lưu</th><th class="text-end">Thôi học</th><th class="text-end">Tốt nghiệp</th><th class="text-end">Điểm TB</th></tr></thead>
+            <tbody>
+            @foreach (var f in Model.FacultySummaries)
+            {
+                <tr>
+                    <td><span class="fw-semibold">@f.Code</span> – @f.Name</td>
+                    <td class="text-end">@f.Classes</td>
+                    <td class="text-end">@f.Total</td>
+                    <td class="text-end">@f.Studying</td>
+                    <td class="text-end">@f.Suspended</td>
+                    <td class="text-end">@f.Dropped</td>
+                    <td class="text-end">@f.Graduated</td>
+                    <td class="text-end">@(f.AvgGpa?.ToString("0.00") ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+            <tfoot class="fw-semibold">
+                <tr>
+                    <td>Toàn trường</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Classes)</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Total)</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Studying)</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Suspended)</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Dropped)</td>
+                    <td class="text-end">@Model.FacultySummaries.Sum(x => x.Graduated)</td>
+                    <td class="text-end">@(Model.AverageGpa?.ToString("0.00") ?? "—")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+}

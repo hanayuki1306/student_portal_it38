@@ -1,0 +1,84 @@
+@model StudentFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Sửa thông tin sinh viên" : "Thêm sinh viên";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="card form-card">
+    <div class="card-body">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" novalidate id="studentForm" data-classes-url="@Url.Action("Classes")">
+            <partial name="_FormErrors" />
+            <input type="hidden" asp-for="Id" />
+            <h6 class="text-primary mb-3">Thông tin cá nhân</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="StudentCode" class="form-label"></label>
+                    <input asp-for="StudentCode" class="form-control text-uppercase" />
+                    <span asp-validation-for="StudentCode" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" class="form-control" type="date" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gender" class="form-label"></label>
+                    <select asp-for="Gender" class="form-select" asp-items="Html.GetEnumSelectList<Gender>()"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+            <h6 class="text-primary mt-4 mb-3">Thông tin học tập</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="FacultyId" class="form-label"></label>
+                    <select asp-for="FacultyId" class="form-select" asp-items="ViewBag.Faculties" data-cascade><option value="">— Tất cả khoa —</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CohortId" class="form-label"></label>
+                    <select asp-for="CohortId" class="form-select" asp-items="ViewBag.Cohorts" data-cascade><option value="">— Tất cả khóa —</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ClassId" class="form-label"></label>
+                    <select asp-for="ClassId" class="form-select" asp-items="ViewBag.Classes"><option value="0">— Chọn lớp —</option></select>
+                    <span asp-validation-for="ClassId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gpa" class="form-label"></label>
+                    <input asp-for="Gpa" class="form-control" type="number" step="0.01" min="0" max="4" />
+                    <span asp-validation-for="Gpa" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<StudentStatus>()"></select>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu</button>
+                <a asp-action="@(isEdit ? "Details" : "Index")" asp-route-id="@(isEdit ? Model.Id : null)" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/student-form.js" asp-append-version="true"></script>
+}

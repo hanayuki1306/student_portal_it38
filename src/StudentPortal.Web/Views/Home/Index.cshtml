@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    var isManager = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Staff);
+}
+<section class="hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="display-6 mb-3">Hệ thống quản lý sinh viên</h1>
+            <p class="lead mb-4">Quản lý thông tin sinh viên theo Khoa, Khóa và Lớp hành chính. Tra cứu nhanh, thống kê trực quan, phân quyền rõ ràng cho Quản trị viên, Giáo vụ và Sinh viên.</p>
+            @if (isManager)
+            {
+                <a class="btn btn-warning btn-lg me-2" asp-controller="Students" asp-action="Index"><i class="bi bi-people"></i> Danh sách sinh viên</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-line"></i> Thống kê</a>
+            }
+            else
+            {
+                <a class="btn btn-warning btn-lg me-2" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Sinh viên đăng ký tài khoản</a>
+            }
+        </div>
+        <div class="col-lg-5 d-none d-lg-block text-center">
+            <i class="bi bi-mortarboard hero-icon"></i>
+        </div>
+    </div>
+</section>
+
+@* Số liệu tổng quan: tải bằng Fetch API từ /Home/PublicStats (được Response Cache 60 giây) *@
+<div class="row g-3 mb-2" id="publicStats" data-url="@Url.Action("PublicStats", "Home")">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value" data-stat="totalStudents">…</div>
+            <div class="stat-label">Sinh viên</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-person-check-fill"></i></div>
+            <div class="stat-value" data-stat="studyingStudents">…</div>
+            <div class="stat-label">Đang học</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-building"></i></div>
+            <div class="stat-value" data-stat="totalFaculties">…</div>
+            <div class="stat-label">Khoa</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-diagram-3-fill"></i></div>
+            <div class="stat-value" data-stat="totalClasses">…</div>
+            <div class="stat-label">Lớp hành chính</div>
+        </div>
+    </div>
+</div>
+<p class="text-muted small mb-4" id="statsServedAt"></p>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h5><i class="bi bi-shield-lock text-primary"></i> Quản trị viên</h5>
+            <p class="text-muted mb-0">Quản lý danh mục Khoa, Khóa, tài khoản người dùng và toàn bộ dữ liệu.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h5><i class="bi bi-person-workspace text-primary"></i> Giáo vụ</h5>
+            <p class="text-muted mb-0">Lập danh sách sinh viên theo lớp, cập nhật hồ sơ, lọc tìm kiếm và xem báo cáo thống kê.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h5><i class="bi bi-person-badge text-primary"></i> Sinh viên</h5>
+            <p class="text-muted mb-0">Đăng ký tài khoản bằng mã sinh viên, xem hồ sơ cá nhân và cập nhật thông tin liên hệ.</p>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,41 @@
+@model Cohort
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Sửa khóa" : "Thêm khóa";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="card form-card">
+    <div class="card-body">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" novalidate>
+            <partial name="_FormErrors" />
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label"></label>
+                    <input asp-for="Code" class="form-control text-uppercase" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="StartYear" class="form-label"></label>
+                    <input asp-for="StartYear" class="form-control" />
+                    <span asp-validation-for="StartYear" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EndYear" class="form-label"></label>
+                    <input asp-for="EndYear" class="form-control" />
+                    <span asp-validation-for="EndYear" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

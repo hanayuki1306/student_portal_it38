@@ -1,0 +1,48 @@
+@model LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="auth-card">
+    <div class="card">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-1"><i class="bi bi-box-arrow-in-right text-primary"></i> Đăng nhập</h1>
+            <p class="text-muted small mb-4">Dành cho Quản trị viên, Giáo vụ và Sinh viên</p>
+            <form asp-action="Login" method="post" novalidate>
+                <partial name="_FormErrors" />
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+            <hr />
+            <p class="small text-center mb-0">Sinh viên chưa có tài khoản? <a asp-action="Register">Đăng ký bằng mã sinh viên</a></p>
+        </div>
+    </div>
+    @if (Env.IsDevelopment())
+    {
+        <div class="card mt-3">
+            <div class="card-body small">
+                <div class="fw-semibold mb-2"><i class="bi bi-info-circle"></i> Tài khoản demo (chỉ hiện ở môi trường Development)</div>
+                <table class="table table-sm mb-0">
+                    <tr><td>Quản trị viên</td><td><code>@StudentPortal.Web.Data.DbSeeder.DemoAdminEmail</code></td><td><code>Admin@123</code></td></tr>
+                    <tr><td>Giáo vụ</td><td><code>@StudentPortal.Web.Data.DbSeeder.DemoStaffEmail</code></td><td><code>GiaoVu@123</code></td></tr>
+                    <tr><td>Sinh viên</td><td><code>@StudentPortal.Web.Data.DbSeeder.DemoStudentEmail</code></td><td><code>SinhVien@123</code></td></tr>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

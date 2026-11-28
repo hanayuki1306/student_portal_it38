@@ -1,0 +1,42 @@
+@model List<FacultyRow>
+@{
+    ViewData["Title"] = "Danh mục Khoa";
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-building text-primary"></i> Danh mục Khoa</h1>
+        <div class="subtitle">@Model.Count khoa · @Model.Sum(x => x.StudentCount) sinh viên</div>
+    </div>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Thêm khoa</a>
+    }
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Mã khoa</th><th>Tên khoa</th><th>Mô tả</th><th class="text-end">Số lớp</th><th class="text-end">Số SV</th><th class="text-end">Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td><span class="fw-semibold">@f.Code</span></td>
+                    <td>@f.Name</td>
+                    <td class="text-muted small">@f.Description</td>
+                    <td class="text-end"><a asp-controller="Classes" asp-action="Index" asp-route-facultyId="@f.Id">@f.ClassCount</a></td>
+                    <td class="text-end"><a asp-controller="Students" asp-action="Index" asp-route-facultyId="@f.Id">@f.StudentCount</a></td>
+                    <td class="text-end text-nowrap">
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@f.Id" title="Sửa"><i class="bi bi-pencil"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa" data-ajax-delete
+                                    data-url="@Url.Action("Delete", new { id = f.Id })" data-name="khoa @f.Name"><i class="bi bi-trash"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

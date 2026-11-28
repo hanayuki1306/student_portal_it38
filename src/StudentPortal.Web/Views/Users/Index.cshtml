@@ -1,0 +1,48 @@
+@model List<UserRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    string? role = ViewBag.Role;
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-shield-lock text-primary"></i> Quản lý tài khoản</h1>
+        <div class="subtitle">@Model.Count tài khoản</div>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus"></i> Tạo tài khoản Giáo vụ / Admin</a>
+</div>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(string.IsNullOrEmpty(role) ? "active" : "")" asp-action="Index">Tất cả</a></li>
+    @foreach (var r in Roles.All)
+    {
+        <li class="nav-item"><a class="nav-link @(role == r ? "active" : "")" asp-action="Index" asp-route-role="@r">@Roles.DisplayName(r)</a></li>
+    }
+</ul>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Email</th><th>Họ tên</th><th>Vai trò</th><th>Mã SV</th><th>Ngày tạo</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Email</td>
+                    <td>@u.FullName</td>
+                    <td>@foreach (var r in u.Roles) { <span class="badge text-bg-secondary me-1">@Roles.DisplayName(r)</span> }</td>
+                    <td>@u.StudentCode</td>
+                    <td class="small">@u.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                    <td>@if (u.IsLocked) { <span class="badge text-bg-danger">Đã khóa</span> } else { <span class="badge text-bg-success">Hoạt động</span> }</td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-ajax-post data-url="@Url.Action("ResetPassword", new { id = u.Id })"
+                                data-confirm="Đặt lại mật khẩu tạm cho @u.Email?"><i class="bi bi-key"></i> Đặt lại MK</button>
+                        <button type="button" class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger")" data-ajax-post data-reload="true"
+                                data-url="@Url.Action("ToggleLock", new { id = u.Id })"
+                                data-confirm="@(u.IsLocked ? "Mở khóa" : "Khóa") tài khoản @u.Email?">
+                            <i class="bi @(u.IsLocked ? "bi-unlock" : "bi-lock")"></i> @(u.IsLocked ? "Mở khóa" : "Khóa")
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

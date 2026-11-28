@@ -1,0 +1,44 @@
+@model AdministrativeClass
+@{
+    ViewData["Title"] = $"Lớp {Model.Code}";
+    var i = 0;
+}
+<div class="page-header">
+    <div>
+        <h1>Danh sách sinh viên lớp @Model.Code</h1>
+        <div class="subtitle">@Model.Name · Khoa @Model.Faculty?.Name · @Model.Cohort?.Name · CVHT: @(Model.Advisor ?? "—")</div>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <a class="btn btn-outline-secondary" asp-controller="Students" asp-action="Export" asp-route-classId="@Model.Id"><i class="bi bi-filetype-csv"></i> Xuất CSV</a>
+        <button type="button" class="btn btn-outline-secondary" data-print><i class="bi bi-printer"></i> In</button>
+        <a class="btn btn-primary" asp-controller="Students" asp-action="Create" asp-route-classId="@Model.Id"><i class="bi bi-person-plus"></i> Thêm SV vào lớp</a>
+    </div>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>STT</th><th>Mã SV</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Email</th><th class="text-end">Điểm TB</th><th>Tình trạng</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Students)
+            {
+                <tr>
+                    <td>@(++i)</td>
+                    <td><a asp-controller="Students" asp-action="Details" asp-route-id="@s.Id">@s.StudentCode</a></td>
+                    <td>@s.FullName</td>
+                    <td>@s.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                    <td>@s.Gender.GetDisplayName()</td>
+                    <td class="small">@s.Email</td>
+                    <td class="text-end">@s.Gpa?.ToString("0.00")</td>
+                    <td><partial name="_StatusBadge" model="s.Status" /></td>
+                </tr>
+            }
+            @if (Model.Students.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Lớp chưa có sinh viên.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">Sĩ số: @Model.Students.Count</div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3 px-0 no-print"><i class="bi bi-arrow-left"></i> Danh sách lớp</a>

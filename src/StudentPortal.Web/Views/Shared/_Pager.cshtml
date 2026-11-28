@@ -1,0 +1,27 @@
+@model (int Page, int TotalPages)
+@* Phân trang: các link mang data-page để JS bắt sự kiện và tải bằng AJAX *@
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+    <nav aria-label="Phân trang">
+        <ul class="pagination pagination-sm mb-0 flex-wrap">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")"><a class="page-link" href="#" data-page="@(Model.Page - 1)" aria-label="Trang trước">&laquo;</a></li>
+            @if (start > 1)
+            {
+                <li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>
+                @if (start > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+            }
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="#" data-page="@i">@i</a></li>
+            }
+            @if (end < Model.TotalPages)
+            {
+                @if (end < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                <li class="page-item"><a class="page-link" href="#" data-page="@Model.TotalPages">@Model.TotalPages</a></li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="#" data-page="@(Model.Page + 1)" aria-label="Trang sau">&raquo;</a></li>
+        </ul>
+    </nav>
+}

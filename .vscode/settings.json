@@ -1,0 +1,5 @@
+{
+  "dotnet.defaultSolution": "StudentPortal.sln",
+  "files.eol": "\n",
+  "files.exclude": { "**/bin": true, "**/obj": true }
+}
